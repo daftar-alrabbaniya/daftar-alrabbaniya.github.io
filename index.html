@@ -83,7 +83,7 @@ h2{font:800 24px/1.4 Tajawal,sans-serif;margin:0 0 6px}
 .book{text-align:center;margin:56px 0 28px}
 .book small{display:block;color:var(--sageD);font-weight:800;font-size:15px}
 .book h2{font:800 clamp(26px,6.4vw,34px)/1.35 Tajawal,sans-serif;color:var(--rose);margin:0}
-.item{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px clamp(16px,4vw,26px) 16px;margin:0 0 46px;box-shadow:0 18px 36px -26px rgba(110,70,60,.4)}
+.item{contain:layout style;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px clamp(16px,4vw,26px) 16px;margin:0 0 46px;box-shadow:0 18px 36px -26px rgba(110,70,60,.4)}
 .item.hide{display:none}
 #main.reveal .item,#main.reveal .book{transition-duration:.9s;transition-delay:.55s}
 #main .item,#main .book{transition:opacity .4s ease-out,border-color .45s ease}
@@ -296,7 +296,7 @@ document.getElementById('clouds').innerHTML=[[6,120,70],[22,170,95],[40,140,80],
 const ITEMS=[];DATA.forEach(([book,items],b)=>items.forEach(([t,p])=>ITEMS.push({id:ITEMS.length,book,b,t,p})));
 
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1800)}
-function grow(ta){ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'}
+function grow(ta,full){if(full){ta.style.height='auto';ta.style.height=ta.scrollHeight+'px';return}if(ta.scrollHeight>ta.clientHeight)ta.style.height=ta.scrollHeight+'px'}
 function count(){const c=Object.values(notes).filter(v=>v.trim()).length;$('#prog').textContent=c?`كتبتِ شرح ${AR(c)} فقرة`:'';}
 
 const PBG='data:image/jpeg;base64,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';
@@ -346,14 +346,14 @@ function openBook(){
   $('#main').innerHTML=h;
   if(!$('#lq')){const lb=document.createElement('button');lb.className='lqb';lb.id='lq';lb.hidden=true;lb.innerHTML=PDFI+'حفظ شرح هذا اللقاء<b></b>';lb.onclick=()=>{const {ids}=lqIds();if(!ids.length){toast('اكتبي الشرح أولاً');return}makePDF(ids);SV={at:Date.now(),ids};try{localStorage.setItem(SK,JSON.stringify(SV))}catch(e){}setTimeout(lqUpd,1500)};document.body.appendChild(lb)}
   lqUpd();
-  document.querySelectorAll('.note textarea').forEach(grow);
+  document.querySelectorAll('.note textarea').forEach(t=>grow(t,1));
   count();
   const L=localStorage.getItem(LK);if(L&&notes[L])$('#last').hidden=false;
 
   let tm={};
   $('#main').addEventListener('input',e=>{
     const ta=e.target.closest('textarea');if(!ta)return;
-    grow(ta);const id=ta.dataset.id;$('#s'+id).textContent='يحفظ…';
+    grow(ta);const id=ta.dataset.id,st=$('#s'+id);if(st.textContent!=='يحفظ…')st.textContent='يحفظ…';
     clearTimeout(tm[id]);tm[id]=setTimeout(()=>{
       if(ta.value.trim()){notes[id]=ta.value;TS[id]=Date.now()}else delete notes[id];try{localStorage.setItem(TK,JSON.stringify(TS))}catch(e){}lqUpd();
       const ok=save();try{localStorage.setItem(LK,id)}catch(e){}
@@ -393,11 +393,12 @@ function openBook(){
   /* iPhone scrolls the page itself when the keyboard opens or closes: ignore that scroll so the big card stays while she types */
   let kbT=0;hq.addEventListener('focus',()=>{kbT=Date.now()+900});hq.addEventListener('blur',()=>{kbT=Date.now()+900});
   addEventListener('scroll',()=>{if(scrollY>8&&document.activeElement!==hq&&Date.now()>kbT)small()},{passive:true});
-  $('#main').addEventListener('focusin',e=>{if(e.target.tagName==='TEXTAREA'){setTimeout(fade,30)}});$('#main').addEventListener('focusout',()=>setTimeout(fade,30));
+  $('#main').addEventListener('focusin',e=>{if(e.target.tagName==='TEXTAREA'){setTimeout(fade,30)}});$('#main').addEventListener('focusout',e=>{if(e.target.tagName==='TEXTAREA')grow(e.target,1);setTimeout(fade,30)});
   /* fade cards as they slide under the search bar and behind the save button */
   let fq=0,curEl=null;const T=150,B=130;const fade=()=>{fq=0;if(!$('.tools'))return;const tb=$('.tools').getBoundingClientRect().bottom-10,lb=$('#lq'),bl=(lb&&!lb.hidden)?lb.getBoundingClientRect().top-6:innerHeight;
+    const typ=(document.activeElement&&document.activeElement.tagName==='TEXTAREA')?document.activeElement.closest('.item'):null;
     vis.forEach(e=>{const r=e.getBoundingClientRect(),a=tb-r.top,b=a+T,d=bl-r.top,c=d-B;
-      if(b>0||c<r.height){e.style.setProperty('--a',a+'px');e.style.setProperty('--b',b+'px');e.style.setProperty('--c',c+'px');e.style.setProperty('--d',d+'px');e.classList.add('fz')}else e.classList.remove('fz')});
+      if(e!==typ&&(b>0||c<r.height)){const k=(a|0)+','+(d|0);if(e.__m!==k){e.__m=k;e.style.setProperty('--a',a+'px');e.style.setProperty('--b',b+'px');e.style.setProperty('--c',c+'px');e.style.setProperty('--d',d+'px')}if(!e.__fz){e.classList.add('fz');e.__fz=1}}else if(e.__fz){e.classList.remove('fz');e.__fz=0;e.__m=''}});
     /* keep one card in focus: the one being written in, else the one in the middle */
     /* the card in the middle of what she can see is clear; the one she is typing in stays clear only while it is on screen */
     const vv=window.visualViewport,vb=Math.min(bl,vv?vv.height+vv.offsetTop:bl),top=Math.max(tb,0);
@@ -410,9 +411,9 @@ function openBook(){
     vis.forEach(e=>{if(e.classList.contains('actions'))return;let o=1;
       if(e!==cur){const r=e.getBoundingClientRect(),d=(r.top<=mid&&r.bottom>=mid)?0:Math.min(Math.abs(r.top-mid),Math.abs(r.bottom-mid));
         const t=Math.min(1,Math.max(0,(d-30)/span)),k=t*t*(3-2*t);const lo=e.classList.contains('book')? 0.45 : e.classList.contains('hit')? 0.55 : 0.22;o=1-(1-lo)*k}
-      e.style.opacity=o.toFixed(3)})};
+      const os=o.toFixed(2);if(e.__o!==os){e.style.opacity=os;e.__o=os}})};
   const fadeEls=[...document.querySelectorAll('#main .item,#main .book,#main .actions')],vis=new Set();
-  const vio=new IntersectionObserver(es=>{es.forEach(en=>en.isIntersecting?vis.add(en.target):(vis.delete(en.target),en.target.classList.remove('fz')));fade()});
+  const vio=new IntersectionObserver(es=>{es.forEach(en=>en.isIntersecting?vis.add(en.target):(vis.delete(en.target),en.target.classList.remove('fz'),en.target.__fz=0,en.target.__m=''));fade()});
   fadeEls.forEach(e=>vio.observe(e));
   addEventListener('scroll',()=>{if(!fq)fq=requestAnimationFrame(fade)},{passive:true});addEventListener('resize',fade);window.visualViewport&&visualViewport.addEventListener('resize',fade);setTimeout(fade,100);
 
