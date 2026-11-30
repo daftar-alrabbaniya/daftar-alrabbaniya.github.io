@@ -33,6 +33,7 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 .clouds{position:absolute;inset:0 0 50% 0}
 .cloud{position:absolute;left:0;opacity:.85;filter:blur(1.5px);animation:drift linear infinite;will-change:transform}
 .cloud svg{display:block;width:100%;height:auto}
+body.typing .cloud{animation-play-state:paused}
 @keyframes drift{from{transform:translateX(-45vw)}to{transform:translateX(115vw)}}
 .wrap{max-width:720px;margin:0 auto;padding:0 max(5vw,18px)}
 .bar{display:flex;justify-content:space-between;align-items:flex-start;padding-top:22px}
@@ -142,7 +143,7 @@ body.intro .lqb{opacity:0;pointer-events:none}
 @media(max-width:600px){.logo{width:38px;height:56px}}
 #print{display:none}
 /* ---------- paper & linen textures ---------- */
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:var(--grain);opacity:.55;mix-blend-mode:multiply}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:var(--grain);opacity:.4;transform:translateZ(0)}
 .wrap{position:relative;z-index:1}
 .item,.card{background-image:var(--grain);background-color:var(--card)}
 /* ---------- cover ---------- */
@@ -365,7 +366,8 @@ function openBook(){
     if(e.target.id==='pdf')makePDF();
     if(e.target.id==='last'){const id=localStorage.getItem(LK);const el=document.getElementById('i'+id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('#t'+id).focus({preventScroll:true}),500)}}
   });
-  $('#q').addEventListener('input',e=>filter(e.target.value));
+  $('#q').addEventListener('input',e=>filterSoon(e.target.value));
+  document.addEventListener('focusin',e=>{if(e.target.matches('textarea,input'))document.body.classList.add('typing')});document.addEventListener('focusout',()=>document.body.classList.remove('typing'));
   /* search bar starts large, then shrinks and rises once she starts */
   /* the search bar first shows alone as a large card (a copy floating over the page);
      on her first swipe or tap it slides into the real bar while fading: only transform and
@@ -383,7 +385,7 @@ function openBook(){
     requestAnimationFrame(()=>requestAnimationFrame(()=>fade()));setTimeout(()=>{hero.remove();fade()},1300);
     if(document.activeElement===hq)hq.blur()};
   /* she types a title or page number in the big card; once she pauses (or presses search) it fades into the small bar with the results */
-  let hqT=0;hq.addEventListener('input',()=>{$('#q').value=hq.value;filter(hq.value);clearTimeout(hqT);if(hq.value.trim())hqT=setTimeout(small,1100)});
+  let hqT=0;hq.addEventListener('input',()=>{$('#q').value=hq.value;filterSoon(hq.value);clearTimeout(hqT);if(hq.value.trim())hqT=setTimeout(small,1100)});
   hq.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(hqT);small()}});
   hc.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;small();const o=tl.querySelector('.chip[data-b="'+c.dataset.b+'"]');setTimeout(()=>o&&o.click(),350)});
   const hold=e=>{if(heroOn){if(e.cancelable)e.preventDefault();if(document.activeElement!==hq)small()}else if(Date.now()<lockT&&e.cancelable)e.preventDefault()};
@@ -422,9 +424,10 @@ function openBook(){
 const norm=s=>s.replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
 function mk(t,q){let s='';const map=[];for(let i=0;i<t.length;i++){const n=t[i]===' '?' ':norm(t[i]);for(const c of n){s+=c;map.push(i)}}
   const k=s.indexOf(q);if(k<0)return esc(t);const a=map[k],b=map[k+q.length-1]+1;return esc(t.slice(0,a))+'<mark class="m">'+esc(t.slice(a,b))+'</mark>'+esc(t.slice(b))}
+let fT=0;function filterSoon(q){clearTimeout(fT);fT=setTimeout(()=>filter(q),140)}
 function filter(q){
   q=norm(q);let shown=0;
-  ITEMS.forEach(x=>{const ok=!q||norm(x.t).includes(q)||String(x.p)===q,el=document.getElementById('i'+x.id);el.classList.toggle('hide',!ok);el.classList.toggle('hit',ok&&!!q);el.querySelector('h3').innerHTML=ok&&q?mk(x.t,q):esc(x.t);if(ok)shown++});
+  ITEMS.forEach(x=>{const ok=!q||norm(x.t).includes(q)||String(x.p)===q,el=x.el||(x.el=document.getElementById('i'+x.id)),h=ok&&q?mk(x.t,q):esc(x.t);if(el.__ok!==ok){el.classList.toggle('hide',!ok);el.__ok=ok}el.classList.toggle('hit',ok&&!!q);if(el.__h!==h){(el.__h3||(el.__h3=el.querySelector('h3'))).innerHTML=h;el.__h=h}if(ok)shown++});
   DATA.forEach((_,b)=>{document.getElementById('b'+b).style.display=ITEMS.some(x=>x.b===b&&!document.getElementById('i'+x.id).classList.contains('hide'))?'':'none'});
   $('#none').hidden=shown>0;
 }
